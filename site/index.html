@@ -348,7 +348,7 @@ function drawScene() {
 /* ---------- views ---------- */
 function renderBar() {
   const d = parse(state.date), n = FD.dayOf(state.date) + 1;
-  $('dateLabel').innerHTML = `Day ${n} <span class="dim">· ${d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' })}</span> ${stars(dateStars(state.date))}`;
+  $('dateLabel').innerHTML = `Day ${n} <span class="dim">· ${d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' }).replace(',', '')}</span> ${stars(dateStars(state.date))}`;
   $('prev').disabled = state.date <= LAUNCH; $('next').disabled = state.date >= lastDay(); $('today').disabled = state.date === lastDay();
   document.querySelectorAll('[data-view]').forEach(b => b.classList.toggle('on', b.dataset.view === state.view));
   drawScene();
@@ -367,7 +367,7 @@ function partHtml(p, k) {
 }
 function renderPuzzle(p) {
   const s = store.stars[p.id] || {};
-  let h = todayIso() < LAUNCH && p.day === 1 ? `<p class="dim">Field Day opens on ${parse(LAUNCH).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}. This is a preview of day one.</p>` : '';
+  let h = todayIso() < LAUNCH && p.day === 1 ? `<p class="dim">Field Day opens on ${parse(LAUNCH).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).replace(',', '')}. This is a preview of day one.</p>` : '';
   h += p.day === 1 ? `<h2 class="ttl">--- Mount Halden ---</h2>${FD.PROLOGUE}` : `<details class="hint story"><summary>new here? read how the expedition started</summary><h2 class="ttl">--- Mount Halden ---</h2>${FD.PROLOGUE}</details>`;
   h += `<h2 class="ttl">--- Day ${p.day}: ${escH(p.title)} ---</h2>`;
   if (p.who && PEOPLE[p.who]) h += `<p class="dim with">With ${PEOPLE[p.who].name}, ${PEOPLE[p.who].role}.</p>`;
