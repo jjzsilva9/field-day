@@ -12,7 +12,7 @@ Field Day is for people who love the daily-puzzle habit but want to stretch into
 
 Both parts use the same input. Part 1 asks the story's question. Part 2 unlocks once Part 1 is right and tweaks the question, so you change your code rather than your data. Often the tweak makes a slow approach too slow, and that is where the right toolkit earns its keep. If you're stuck, every part has a hidden hint that suggests a way to look at the problem, without naming a library or function. It stays folded away unless you open it.
 
-Every puzzle is part of one story: a year-long expedition up Mount Halden, from the valley meadows to the observatory at the summit. Whoever you're climbing with that day brings you a problem, and it comes with a worked example. Think of it like the crossword or sudoku in a newspaper, but for people who code: it is meant to be solved by hand, without AI. Documentation, search and libraries are all welcome.
+Every puzzle is part of one story: a year-long expedition up Mount Halden, from the village of Hollin in the meadows to the summit, following the trail of Oskar, a surveyor who went up alone and never came back down. Along the way you climb with Dot, Bram, Teo, Ines and Mags. Whoever brings you the day's problem stands next to your climber in the picture, and every problem comes with a worked example. Think of it like the crossword or sudoku in a newspaper, but for people who code: it is meant to be solved by hand, without AI. Documentation, search and libraries are all welcome.
 
 ## Real images for the vision puzzles
 
