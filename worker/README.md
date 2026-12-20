@@ -1,6 +1,6 @@
 # GitHub sign-in
 
-"Sign in with GitHub" saves each player's progress to a private gist in their own GitHub account. To finish a sign-in, GitHub needs a client secret, and a static site can't keep one. So this tiny Cloudflare Worker (`index.js`) does that single step: it swaps the sign-in code for a token and stores nothing. It runs on Cloudflare's free plan.
+"Sign in with GitHub" saves each player's progress to a secret gist in their own GitHub account. To finish a sign-in, GitHub needs a client secret, and a static site can't keep one. So this tiny Cloudflare Worker (`index.js`) does that single step: it swaps the sign-in code for a token and stores nothing. It runs on Cloudflare's free plan.
 
 ## Set it up (no command line)
 

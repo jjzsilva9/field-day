@@ -122,7 +122,9 @@ footer{max-width:900px;margin:40px auto 0;padding:14px 18px 40px;color:var(--dim
       <dt>Is there a leaderboard?</dt>
       <dd>No. Answers are checked in your browser, so it would be easy to cheat, but the only person you'd be cheating is you. It's you against the puzzle.</dd>
       <dt>Do I need an account?</dt>
-      <dd>No. Progress is saved in your browser. If you want it on more than one device, sign in with GitHub and it is kept in a private gist in your own account.</dd>
+      <dd>No. Progress is saved in your browser. If you want it on more than one device, sign in with GitHub and it is kept in a secret gist in your own account.</dd>
+      <dt>What does signing in with GitHub store, and where?</dt>
+      <dd>Only which parts you solved and when. It is kept in a secret gist called <code>field-day-progress.json</code> in your own GitHub account. Secret gists don't appear on your profile or in search, but anyone with the exact link could open one, so nothing personal goes in it. Field Day has no database and never sees or keeps your data. GitHub asks you to allow access to your gists, because that is the only way to write one. You can delete the gist or revoke access in your GitHub settings at any time.</dd>
       <dt>I think an answer is wrong.</dt>
       <dd>Every puzzle is checked against an independent solver before it is released, but mistakes happen. Re-read the question carefully (the details matter), check the example, then let us know on GitHub.</dd>
     </dl>
@@ -152,7 +154,7 @@ try { store = JSON.parse(localStorage.getItem('fieldday.v1') || '{}'); } catch (
 store.stars = store.stars || {};
 const saveLocal = () => { try { localStorage.setItem('fieldday.v1', JSON.stringify(store)); } catch (e) {} };
 const solveDay = (id, part) => { const v = (store.stars[id] || {})[part]; return typeof v === 'number' ? iso(new Date(v)) : id.split('|')[0]; };
-/* ---------- optional GitHub sign-in: progress is kept in a private gist in the player's own account ---------- */
+/* ---------- optional GitHub sign-in: progress is kept in a secret gist in the player's own account ---------- */
 const CFG = window.FIELD_DAY_CONFIG || {};
 const GIST_FILE = 'field-day-progress.json';
 let gh = null; // { token, gistId, login }
@@ -435,7 +437,7 @@ $('puzzle').addEventListener('submit', e => {
 });
 
 $('prologue').innerHTML = FD.PROLOGUE;
-$('aboutAccount').textContent = 'Progress is saved in this browser. Sign in with GitHub to keep it in a private gist in your own GitHub account, so it follows you to other devices. Field Day itself stores nothing.';
+$('aboutAccount').textContent = 'Progress is saved in this browser. Sign in with GitHub to keep it in a secret gist in your own GitHub account, so it follows you to other devices. Field Day itself stores nothing.';
 const start = d => { if (d && d.date) { state = Object.assign(state, d); if (state.date > lastDay()) state.date = lastDay(); if (state.date < LAUNCH) state.date = LAUNCH; state.open = state.open || {}; } const v = state.view; load(); if (v && v !== 'puzzle') setView(v); };
 fetch('days/index.json?t=' + Date.now()).then(r => r.json()).then(x => { if (x && x.latest) RELEASED = x; }).catch(() => {})
   .then(() => { state.date = lastDay(); hot && hot.ready ? hot.ready(start) : start(hot && hot.data); });

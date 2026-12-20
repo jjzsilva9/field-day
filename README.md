@@ -34,7 +34,7 @@ Every star takes your expedition 50 m higher, and the scenery changes as you cli
 
 ## Track your progress
 
-See your streak, your stars, and how many puzzles you've solved both parts of. Progress is saved in your browser, or in a private gist on your own GitHub account if you sign in with GitHub.
+See your streak, your stars, and how many puzzles you've solved both parts of. Progress is saved in your browser, or in a secret gist on your own GitHub account if you sign in with GitHub.
 
 ![Stats page with sample progress](docs/stats.png)
 
@@ -44,6 +44,6 @@ Every day since launch stays playable from the calendar, so you can catch up on 
 
 ## How it's built
 
-Field Day is a static site on GitHub Pages with no server and no database. The puzzles live in a private repository, so nobody can see a day before it is released. Just after midnight UK time, the deploy job generates that day's puzzle and publishes it with the site. It makes no commits. Progress stays in your browser, or in a private gist on your own GitHub account. Signing in uses a tiny free Cloudflare Worker that stores nothing (see [worker/README.md](worker/README.md)).
+Field Day is a static site on GitHub Pages with no server and no database. The puzzles live in a private repository, so nobody can see a day before it is released. Just after midnight UK time, the deploy job generates that day's puzzle and publishes it with the site. It makes no commits. Progress stays in your browser, or in a secret gist on your own GitHub account. Signing in uses a tiny free Cloudflare Worker that stores nothing (see [worker/README.md](worker/README.md)).
 
 To run it locally, generate the released days from the private repo with `node ../field-day-puzzles/release.js site`, then serve the `site` folder with any static server, such as `python3 -m http.server --directory site`.
