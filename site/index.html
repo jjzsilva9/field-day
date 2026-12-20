@@ -99,8 +99,6 @@ footer{max-width:900px;margin:40px auto 0;padding:14px 18px 40px;color:var(--dim
   <section id="calendar" hidden></section>
   <section id="stats" hidden></section>
   <section id="about" hidden>
-    <h2>--- The story so far ---</h2>
-    <div id="prologue"></div>
     <h2>--- How it works ---</h2>
     <p>Every day of 2027 there is one new puzzle, told as a short story. It does not say what kind of problem it is: working out which idea or library cracks it is part of the fun. Copy your input, solve it on your own machine in any language, and paste the answer back to earn a <span class="star">*</span>. Libraries are encouraged.</p>
     <p>Each puzzle has two parts. Both parts use the same input. Part 2 unlocks once Part 1 is right, and tweaks the question so you have to change your solution, often in a way that makes a slow approach too slow. If you are stuck, every part has a hidden hint that suggests a way to look at the problem. Finding the tools is up to you.</p>
@@ -361,7 +359,7 @@ function partHtml(p, k) {
 function renderPuzzle(p) {
   const s = store.stars[p.id] || {};
   let h = todayIso() < LAUNCH ? `<p class="dim">Field Day opens on ${parse(LAUNCH).toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}. This is a preview of day one.</p>` : '';
-  h += p.day === 1 ? `<h2 class="ttl">--- Mount Halden ---</h2>${FD.PROLOGUE}` : `<p class="dim">New here? <button class="lk" data-view="about">[read the story so far]</button></p>`;
+  h += p.day === 1 ? `<h2 class="ttl">--- Mount Halden ---</h2>${FD.PROLOGUE}` : `<details class="hint story"><summary>new here? read how the expedition started</summary><h2 class="ttl">--- Mount Halden ---</h2>${FD.PROLOGUE}</details>`;
   h += `<h2 class="ttl">--- Day ${p.day}: ${escH(p.title)} ---</h2>${p.intro}`;
   for (const k of PARTS) { h += partHtml(p, k); if (!s[k]) break; }
   if (PARTS.every(k => s[k])) h += `<p>Both parts done: <span class="star">**</span>. Your expedition climbs on.</p>`;
@@ -463,7 +461,6 @@ $('puzzle').addEventListener('submit', e => {
   } else { m.textContent = res.msg; m.className = 'msg bad'; }
 });
 
-$('prologue').innerHTML = FD.PROLOGUE;
 $('aboutAccount').textContent = 'Progress is saved in this browser. Sign in with GitHub to keep it in a secret gist in your own GitHub account, so it follows you to other devices. Field Day itself stores nothing.';
 const start = d => { if (d && d.date) { state = Object.assign(state, d); if (state.date > lastDay()) state.date = lastDay(); if (state.date < LAUNCH) state.date = LAUNCH; state.open = state.open || {}; } const v = state.view; load(); if (v && v !== 'puzzle') setView(v); };
 fetch('days/index.json?t=' + Date.now()).then(r => r.json()).then(x => { if (x && x.latest) RELEASED = x; }).catch(() => {})
