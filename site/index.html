@@ -49,6 +49,7 @@ summary::-webkit-details-marker{display:none}
 summary::before{content:"[+] "}details[open]>summary::before{content:"[-] "}
 .inbox{margin:22px 0 8px}
 .photo{margin:14px 0}
+.faq dt{margin-top:14px;font-weight:700}.faq dd{margin:4px 0 0}
 .photo canvas{display:block;image-rendering:pixelated;max-width:100%;border:1px solid var(--line)}
 .photo p{margin:4px 0 0;font-size:13px}
 .answer{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0}
@@ -106,6 +107,25 @@ footer{max-width:900px;margin:40px auto 0;padding:14px 18px 40px;color:var(--dim
     <p>Solve at least one part of any puzzle each day to keep your streak going. Every star takes your expedition 50 metres higher: through the meadows, the pine forest from 500 m, the red crags from 1,500 m, the snowfields from 3,000 m and the high summit from 5,000 m. A lit tent marks each day this week that you solved something.</p>
     <p>Inputs are generated from the date, so a day's puzzle never changes. Every puzzle has a reference solver, and answers are exact.</p>
     <p id="aboutAccount"></p>
+    <h2>--- FAQ ---</h2>
+    <dl class="faq">
+      <dt>What is this, really?</dt>
+      <dd>A daily puzzle for people who code, in the same spirit as the crossword or the sudoku in a newspaper. It is a small, satisfying thing to sit down with over a coffee, and it is over when you have solved it.</dd>
+      <dt>Can I use AI?</dt>
+      <dd>Please don't. It would work, but so would looking up the sudoku answers on the back page. The whole point is the puzzle: working out what kind of problem it is, picking the right tool, and getting it right yourself. Documentation, search engines, textbooks and libraries are all fair game.</dd>
+      <dt>What do I need?</dt>
+      <dd>Any programming language and whatever libraries you like. Nothing runs on this site: you copy your input, solve it on your own machine, and paste back the answer.</dd>
+      <dt>How hard is it?</dt>
+      <dd>Part 1 is usually a gentle 15 to 30 minutes. Part 2 asks a tweaked question about the same input, and often needs a different idea, so give it longer. The puzzles lean on a broad mix of tools (graphs, signals, images, statistics, optimisation, a bit of machine learning), so some days will be in your comfort zone and some won't. The hints are there for those days.</dd>
+      <dt>When does a new puzzle come out?</dt>
+      <dd>Just after midnight, UK time, every day of 2027. Every earlier day stays playable from the calendar, so you can catch up whenever you like.</dd>
+      <dt>Is there a leaderboard?</dt>
+      <dd>No. Answers are checked in your browser, so it would be easy to cheat, but the only person you'd be cheating is you. It's you against the puzzle.</dd>
+      <dt>Do I need an account?</dt>
+      <dd>No. Progress is saved in your browser. If you want it on more than one device, sign in with GitHub and it is kept in a private gist in your own account.</dd>
+      <dt>I think an answer is wrong.</dt>
+      <dd>Every puzzle is checked against an independent solver before it is released, but mistakes happen. Re-read the question carefully (the details matter), check the example, then let us know on GitHub.</dd>
+    </dl>
   </section>
 </main>
 <footer>Field Day. A new puzzle every day of 2027.</footer>
