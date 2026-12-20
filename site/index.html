@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Field Day</title>
+<link rel="icon" id="favicon" type="image/svg+xml" href="favicon.svg?v=dev">
+<meta name="description" content="Field Day is a daily two-part programming puzzle with a plain terminal look and a pixel-art expedition that climbs higher as you earn stars. Each puzzle is a short story; working out which toolkit solves it (machine learning, image processing, signal processing, optimisation, graphs and more) is part of the challenge. Copy your input, solve it locally in any language and paste the answer back. A new puzzle every day of 2027.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f3f0e6,#131313);--ink:light-dark(#2a2926,#c9c5b9);--dim:light-dark(#86827a,#6b6860);
+--hi:light-dark(#111,#f2efe6);--link:light-dark(#00707a,#5fd7d7);--head:light-dark(#b5520a,#ffaf5f);
+--star:light-dark(#a87d00,#ffd75f);--code:light-dark(#e8e4d8,#1d1d1c);--line:light-dark(#d6d1c3,#2a2a28);--bad:light-dark(#b42318,#ff8787);
+--camp:light-dark(#d9480f,#ff8a3d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "Source Code Pro",ui-monospace,Menlo,Consolas,monospace;overflow-x:clip}
+main,header{max-width:900px;margin:0 auto;padding:0 18px}
+.lk{color:var(--link);text-decoration:none;background:none;border:0;padding:0;font:inherit;cursor:pointer}
+a{color:var(--link)}
+.lk:hover{color:var(--hi);text-shadow:0 0 6px color-mix(in srgb,var(--link) 50%,transparent)}
+.lk.on{color:var(--hi);text-shadow:0 0 5px color-mix(in srgb,var(--hi) 40%,transparent)}
+.lk:disabled{color:var(--dim);cursor:default;text-shadow:none}
+:focus-visible{outline:1px dashed var(--hi);outline-offset:2px}
+header{padding-top:18px}
+.bar{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:baseline}
+.logo{color:var(--head);font-weight:700;font-size:20px;text-shadow:0 0 6px color-mix(in srgb,var(--head) 45%,transparent);margin:0}
+nav{display:flex;flex-wrap:wrap;gap:0 14px}
+.me{margin-left:auto;color:var(--dim)}
+.star{color:var(--star)}
+.dim{color:var(--dim)}
+#scene{display:block;width:100%;height:auto;image-rendering:pixelated;margin:14px 0 4px}
+.status{color:var(--dim);margin:0}
+.status b{font-weight:400;color:var(--hi);text-shadow:none}
+.pick{margin:12px 0 0;line-height:2}
+.pick .k{display:inline-block;width:11ch;color:var(--dim)}
+hr{border:0;border-top:1px solid var(--line);margin:14px 0}
+h2{font-size:15px;color:var(--hi);font-weight:700;margin:26px 0 14px;text-shadow:0 0 5px color-mix(in srgb,var(--hi) 35%,transparent)}
+article p,article li,section p{max-width:78ch}
+article ul,article ol{padding-left:3ch}
+em,b,strong{color:var(--hi);font-style:normal;font-weight:700;text-shadow:0 0 5px color-mix(in srgb,var(--hi) 30%,transparent)}
+code{color:var(--hi);background:var(--code);padding:0 3px;overflow-wrap:anywhere;font:inherit}
+pre{background:var(--code);padding:8px 10px;overflow:auto;max-height:300px;margin:10px 0;font-family:inherit;font-size:13px;line-height:1.45}
+details{margin:12px 0}
+summary{cursor:pointer;color:var(--link);list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"[+] "}details[open]>summary::before{content:"[-] "}
+.inbox{margin:22px 0 8px}
+.photo{margin:14px 0}
+.photo canvas{display:block;image-rendering:pixelated;max-width:100%;border:1px solid var(--line)}
+.photo p{margin:4px 0 0;font-size:13px}
+.answer{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0}
+.answer input{font:inherit;font-size:16px;background:var(--code);color:var(--hi);border:1px solid var(--line);padding:6px 8px;width:24ch;max-width:100%}
+.answer button{font:inherit;background:var(--code);color:var(--link);border:1px solid var(--line);padding:6px 10px;cursor:pointer;min-height:38px}
+.answer button:hover{color:var(--hi)}
+.msg{margin:6px 0 0;min-height:1.6em;flex-basis:100%}
+.msg.bad{color:var(--bad)}
+#inputPre{max-height:360px;white-space:pre}
+.cal,.tbl{white-space:pre;line-height:1.75;overflow-x:auto}
+.cal .na{color:var(--dim)}
+.cal .today{color:var(--hi)}
+.big{font-size:28px;color:var(--hi);font-weight:700;line-height:1.1;display:block;text-shadow:0 0 6px color-mix(in srgb,var(--hi) 30%,transparent)}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px 24px;margin:8px 0 22px}
+.nums div{color:var(--dim)}
+.camp{color:var(--camp);letter-spacing:1px}
+.f-classic{--fc:light-dark(#c2410c,#ff7a59)}.f-ml{--fc:light-dark(#7e3fb8,#c792ea)}.f-vision{--fc:light-dark(#0b7d86,#5fd7d7)}.f-optim{--fc:light-dark(#8a6a00,#ffd75f)}.f-compilers{--fc:light-dark(#2f7d32,#82e07a)}.f-science{--fc:light-dark(#1f5fd1,#6fa8ff)}
+#fields .lk{color:var(--fc)}#fields .lk.on{color:var(--bg);background:var(--fc);text-shadow:none;padding:0 2px}
+h2.ttl{color:var(--fc)}
+[hidden]{display:none!important}
+footer{max-width:900px;margin:40px auto 0;padding:14px 18px 40px;color:var(--dim);font-size:13px;border-top:1px solid var(--line)}
+@media(max-width:560px){body{font-size:14px}.pick .k{display:block;width:auto;line-height:1.4;margin-top:6px}.me{margin-left:0;width:100%}}
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <p class="logo">Field Day</p>
+    <nav aria-label="Pages">
+      <button class="lk" data-view="puzzle">[Puzzle]</button>
+      <button class="lk" data-view="calendar">[Calendar]</button>
+      <button class="lk" data-view="stats">[Stats]</button>
+      <button class="lk" data-view="about">[About]</button>
+    </nav>
+    <span class="me" id="me">progress: this browser</span>
+  </div>
+  <canvas id="scene" width="320" height="80" aria-hidden="true"></canvas>
+  <p class="status" id="status"></p>
+  <div class="pick">
+    <div><span class="k">day</span><button class="lk" id="prev" aria-label="Previous day">&lt;</button> <span id="dateLabel"></span> <button class="lk" id="next" aria-label="Next day">&gt;</button> <button class="lk" id="today">[today]</button></div>
+  </div>
+  <hr>
+</header>
+
+<main>
+  <article id="puzzle"><p class="dim">Generating your puzzle...</p></article>
+  <section id="calendar" hidden></section>
+  <section id="stats" hidden></section>
+  <section id="about" hidden>
+    <h2>--- The story so far ---</h2>
+    <div id="prologue"></div>
+    <h2>--- How it works ---</h2>
+    <p>Every day of 2027 there is one new puzzle, told as a short story. It does not say what kind of problem it is: working out which idea or library cracks it is part of the fun. Copy your input, solve it on your own machine in any language, and paste the answer back to earn a <span class="star">*</span>. Libraries are encouraged.</p>
+    <p>Each puzzle has two parts. Both parts use the same input. Part 2 unlocks once Part 1 is right, and tweaks the question so you have to change your solution, often in a way that makes a slow approach too slow. If you are stuck, every part has a hidden hint that suggests a way to look at the problem. Finding the tools is up to you.</p>
+    <p>Solve at least one part of any puzzle each day to keep your streak going. Every star takes your expedition 50 metres higher: through the meadows, the pine forest from 500 m, the red crags from 1,500 m, the snowfields from 3,000 m and the high summit from 5,000 m. A lit tent marks each day this week that you solved something.</p>
+    <p>Inputs are generated from the date, so a day's puzzle never changes. Every puzzle has a reference solver, and answers are exact.</p>
+    <p id="aboutAccount"></p>
+  </section>
+</main>
+<footer>Field Day. A new puzzle every day of 2027.</footer>
+
+<script src="config.js?v=dev"></script>
+<script src="fd.js?v=dev"></script>
+<script>
+{
+const FD = window.FieldDay;
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2, '0');
+const iso = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const parse = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const todayIso = () => iso(new Date());
+const addDays = (s, n) => { const d = parse(s); d.setDate(d.getDate() + n); return iso(d); };
+const escH = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const PARTS = [1, 2], LAUNCH = FD.LAUNCH;
+let RELEASED = { released: [LAUNCH], latest: LAUNCH }; // replaced by days/index.json at start-up
+const lastDay = () => RELEASED.latest; // a new day appears at midnight UK time; before launch, day one is a preview
+
+/* ---------- progress store: local first, synced to the viewer's Claude account when available ---------- */
+let store = {};
+try { store = JSON.parse(localStorage.getItem('fieldday.v1') || '{}'); } catch (e) { store = {}; }
+store.stars = store.stars || {};
+const saveLocal = () => { try { localStorage.setItem('fieldday.v1', JSON.stringify(store)); } catch (e) {} };
+const solveDay = (id, part) => { const v = (store.stars[id] || {})[part]; return typeof v === 'number' ? iso(new Date(v)) : id.split('|')[0]; };
+/* ---------- optional GitHub sign-in: progress is kept in a private gist in the player's own account ---------- */
+const CFG = window.FIELD_DAY_CONFIG || {};
+const GIST_FILE = 'field-day-progress.json';
+let gh = null; // { token, gistId, login }
+try { gh = JSON.parse(localStorage.getItem('fieldday.github') || 'null'); } catch (e) { gh = null; }
+const saveGh = () => { try { gh ? localStorage.setItem('fieldday.github', JSON.stringify(gh)) : localStorage.removeItem('fieldday.github'); } catch (e) {} };
+const api = (path, opt = {}) => fetch('https://api.github.com' + path, Object.assign({}, opt, { headers: Object.assign({ Authorization: 'Bearer ' + gh.token, Accept: 'application/vnd.github+json' }, opt.headers || {}) }));
+function mergeIn(stars) {
+  let changed = false;
+  for (const id in stars || {}) { const s = Object.assign({}, store.stars[id] || {}); for (const p of PARTS) if (stars[id][p] && !s[p]) { s[p] = stars[id][p]; changed = true; } store.stars[id] = s; }
+  if (changed) { saveLocal(); refresh(); }
+}
+let pushTimer = null;
+function pushSolve() {
+  if (!gh || !gh.gistId) return;
+  clearTimeout(pushTimer);
+  pushTimer = setTimeout(() => api('/gists/' + gh.gistId, { method: 'PATCH', body: JSON.stringify({ files: { [GIST_FILE]: { content: JSON.stringify({ version: 1, stars: store.stars }) } } }) }).catch(e => console.warn('sync failed', e)), 800);
+}
+async function syncGithub() {
+  if (!gh) return renderAccount();
+  try {
+    if (!gh.login) { const u = await api('/user'); if (u.status === 401) { gh = null; saveGh(); return renderAccount(); } gh.login = (await u.json()).login; }
+    if (!gh.gistId) {
+      for (let page = 1; page <= 10 && !gh.gistId; page++) {
+        const list = await (await api(`/gists?per_page=100&page=${page}`)).json();
+        if (!Array.isArray(list) || !list.length) break;
+        const hit = list.find(g => g.files && g.files[GIST_FILE]); if (hit) gh.gistId = hit.id;
+      }
+      if (!gh.gistId) {
+        const made = await (await api('/gists', { method: 'POST', body: JSON.stringify({ description: 'Field Day puzzle progress', public: false, files: { [GIST_FILE]: { content: JSON.stringify({ version: 1, stars: store.stars }) } } }) })).json();
+        gh.gistId = made.id;
+      }
+      saveGh();
+    }
+    const g = await (await api('/gists/' + gh.gistId)).json(), f = g.files && g.files[GIST_FILE];
+    if (f) { let content = f.content; if (f.truncated) content = await (await fetch(f.raw_url)).text(); mergeIn(JSON.parse(content || '{}').stars); }
+    pushSolve();
+  } catch (e) { console.warn('GitHub sync failed', e); }
+  renderAccount();
+}
+function renderAccount() {
+  const me = $('me');
+  if (gh && gh.login) me.innerHTML = `progress: synced to <span class="hi">${escH(gh.login)}</span>'s gist <button class="lk" id="signout">[sign out]</button>`;
+  else if (CFG.githubClientId && CFG.tokenUrl) me.innerHTML = `progress: this browser <button class="lk" id="signin">[sign in with GitHub]</button>`;
+  else me.textContent = 'progress: this browser';
+}
+function signIn() {
+  const st = Math.random().toString(36).slice(2); sessionStorage.setItem('fieldday.oauth', st);
+  const back = location.origin + location.pathname;
+  location.href = `https://github.com/login/oauth/authorize?client_id=${encodeURIComponent(CFG.githubClientId)}&scope=gist&state=${st}&redirect_uri=${encodeURIComponent(back)}`;
+}
+async function finishSignIn() {
+  const q = new URLSearchParams(location.search), code = q.get('code');
+  if (!code) return;
+  history.replaceState(null, '', location.pathname + location.hash);
+  if (q.get('state') !== sessionStorage.getItem('fieldday.oauth')) return console.warn('OAuth state mismatch');
+  try {
+    const res = await (await fetch(CFG.tokenUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code }) })).json();
+    if (res.access_token) { gh = { token: res.access_token }; saveGh(); }
+  } catch (e) { console.warn('sign in failed', e); }
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.id === 'signin') signIn();
+  if (b.id === 'signout') { gh = null; saveGh(); renderAccount(); }
+});
+
+/* ---------- derived numbers ---------- */
+const hot = null;
+let state = { date: lastDay(), view: 'puzzle', drafts: {}, open: {} };
+let cur = null;
+const cache = new Map();
+const starsFor = id => { const s = store.stars[id] || {}; return PARTS.filter(k => s[k]).length; };
+const dateStars = date => { let n = 0; for (const k in store.stars) if (k.startsWith(date + '|')) n += starsFor(k); return n; };
+const totalStars = () => { let n = 0; for (const k in store.stars) n += starsFor(k); return n; };
+const stars = n => n ? `<span class="star">${'*'.repeat(n)}</span>` : '';
+function activeDays() { const s = new Set(); for (const id in store.stars) for (const p of PARTS) if ((store.stars[id] || {})[p]) s.add(solveDay(id, p)); return s; }
+function streaks() {
+  const days = activeDays(), t = todayIso();
+  let d = days.has(t) ? t : addDays(t, -1), cur = 0; while (days.has(d)) { cur++; d = addDays(d, -1); }
+  const sorted = [...days].sort(); let best = 0, run = 0, prev = null;
+  for (const x of sorted) { run = prev && addDays(prev, 1) === x ? run + 1 : 1; best = Math.max(best, run); prev = x; }
+  return { cur, best, today: days.has(t), days };
+}
+
+/* ---------- the expedition picture: the scenery changes as you climb ---------- */
+const ZONES = [
+  { name: 'the meadows', from: 0, sky: ['#3fa9f5', '#6cc4ff', '#9fdcff', '#c8eeff'], far: '#7aa6d6', mid: '#6cc96b', near: '#3f9e4a', trail: '#d9b77a', deco: 'flowers', sun: '#fff3a0' },
+  { name: 'the pine forest', from: 500, sky: ['#2f8fe0', '#58b0f0', '#8dcef7', '#bfe6ff'], far: '#5f86bf', mid: '#2e8b57', near: '#1f6e43', trail: '#c49a6c', deco: 'pines', sun: '#fff3a0' },
+  { name: 'the red crags', from: 1500, sky: ['#ff6f61', '#ff9a5a', '#ffc46b', '#ffe3a3'], far: '#b0628a', mid: '#a0583f', near: '#7a3f33', trail: '#f0c27b', deco: 'rocks', sun: '#fff1c1' },
+  { name: 'the snowfields', from: 3000, sky: ['#4a74e8', '#6f95f2', '#9cb8fa', '#cfdcff'], far: '#8aa2e0', mid: '#e9f1ff', near: '#ffffff', trail: '#9fb6e8', deco: 'ice', sun: '#ffffff' },
+  { name: 'the high summit', from: 5000, sky: ['#12082f', '#21104d', '#3a1a6e', '#5b2a86'], far: '#3d2f73', mid: '#d9d6ff', near: '#b9b4f2', trail: '#ff8fd0', deco: 'aurora', sun: '#f4f1ff' },
+];
+// The tab icon: the climber, up close, in the scenery of the zone they have reached.
+function setFavicon(Z) {
+  try {
+    const f = document.createElement('canvas'); f.width = f.height = 32;
+    const c = f.getContext('2d'), px = (x, y, w, h, k) => { c.fillStyle = k; c.fillRect(x, y, w, h); };
+    Z.sky.forEach((k, i) => px(0, i * 4, 32, 4, k)); px(0, 16, 32, 16, Z.sky[3]);
+    if (Z.deco === 'aurora') { for (let x = 0; x < 32; x++) { const y = 4 + Math.round(2 * Math.sin(x / 4)); px(x, y, 1, 1, '#45f0a0'); px(x, y + 1, 1, 1, '#ff6fd8'); } [[3, 2], [10, 8], [19, 1], [29, 10]].forEach(([x, y]) => px(x, y, 1, 1, '#ffffff')); }
+    for (let dy = -3; dy <= 3; dy++) { const w = Math.round(Math.sqrt(9.5 - dy * dy)); px(25 - w, 5 + dy, 2 * w, 1, Z.sun); }
+    for (let x = 0; x < 32; x++) { const y = Math.round(15 - 6 * Math.abs(Math.sin(x / 6 + 0.3))); px(x, y, 1, 32 - y, Z.far); if (Z.deco !== 'flowers' && Z.deco !== 'pines' && y < 12) px(x, y, 1, 1, '#ffffff'); }
+    for (let x = 0; x < 32; x++) { const y = Math.round(21 - 4 * Math.abs(Math.sin(x / 5 + 1.7))); px(x, y, 1, 32 - y, Z.mid); }
+    if (Z.deco === 'pines') [[2, 17], [7, 19], [27, 17]].forEach(([x, y]) => { for (let k = 0; k < 5; k++) px(x - (k >> 1), y + k, k + 1 - (k % 2), 1, '#145c3a'); });
+    if (Z.deco === 'rocks') [[3, 20], [26, 19]].forEach(([x, y]) => { px(x, y, 3, 2, '#5c2f28'); px(x + 1, y - 1, 1, 1, '#8a4a3a'); });
+    const slope = x => Math.round(29 - x * 0.15);
+    for (let x = 0; x < 32; x++) { const y = slope(x); px(x, y, 1, 32 - y, Z.near); }
+    for (let x = 0; x < 32; x += 4) px(x, slope(x) - 1, 2, 1, Z.trail);
+    if (Z.deco === 'flowers') [[3, 30, '#ff6fa8'], [27, 28, '#ffe066'], [22, 30, '#ffffff'], [6, 27, '#c792ea']].forEach(([x, y, k]) => px(x, y, 1, 1, k));
+    const cx = 12, cy = slope(15), cp = (x, y, w, h, k) => px(cx + 2 * x, cy + 2 * y, 2 * w, 2 * h, k);
+    cp(0, -8, 3, 3, '#ffcf9e'); cp(-1, -9, 5, 1, '#e8413c'); cp(0, -5, 3, 3, '#e8413c'); cp(3, -5, 2, 3, '#ffb000'); cp(0, -2, 1, 2, '#2b2340'); cp(2, -2, 1, 2, '#2b2340'); cp(-2, -10, 1, 10, '#5b3a29');
+    $('favicon').type = 'image/png'; $('favicon').href = f.toDataURL('image/png');
+  } catch (e) {}
+}
+function zoneFor(alt) { let i = 0; while (i + 1 < ZONES.length && alt >= ZONES[i + 1].from) i++; return i; }
+function drawScene() {
+  const cv = $('scene'), W = 320, H = 80; cv.width = W; cv.height = H;
+  const c = cv.getContext('2d'), px = (x, y, w, h, k) => { c.fillStyle = k; c.fillRect(x, y, w, h); };
+  const st = streaks(), total = totalStars(), alt = total * 50, zi = zoneFor(alt), Z = ZONES[zi], next = ZONES[zi + 1];
+  const r = FD.makeRng('scene' + zi);
+  Z.sky.forEach((k, i) => px(0, i * 12, W, 12, k)); px(0, 48, W, H - 48, Z.sky[3]);
+  if (Z.deco === 'aurora') {
+    for (let i = 0; i < 60; i++) px(r.int(0, W), r.int(0, 40), 1, 1, '#ffffff');
+    for (let x = 0; x < W; x++) { const y = 14 + Math.round(6 * Math.sin(x / 23) + 3 * Math.sin(x / 7)); px(x, y, 1, 3, '#45f0a0'); px(x, y + 3, 1, 2, '#ff6fd8'); }
+  }
+  for (let dy = -6; dy <= 6; dy++) { const w = Math.round(Math.sqrt(36 - dy * dy)); px(262 - w, 16 + dy, 2 * w, 1, Z.sun); }
+  if (Z.deco !== 'aurora') for (let b = 0; b < 3; b++) { const bx = r.int(30, 220), by = r.int(8, 26); px(bx, by, 2, 1, '#2b2340'); px(bx + 3, by, 2, 1, '#2b2340'); px(bx + 2, by + 1, 1, 1, '#2b2340'); }
+  const ridge = (base, amp, f, k, ph) => { const ys = []; for (let x = 0; x < W; x++) { const y = Math.round(base - amp * Math.abs(Math.sin(x / f + ph)) - amp * 0.35 * Math.sin(x / (f / 2.3) + ph)); ys.push(y); px(x, y, 1, H - y, k); } return ys; };
+  const far = ridge(46, 20, 30, Z.far, 0.3 + zi);
+  if (zi >= 2) far.forEach((y, x) => { if (y < 36) px(x, y, 1, 2, '#ffffff'); });
+  const mid = ridge(58, 12, 19, Z.mid, 1.7 + zi);
+  const slope = x => Math.round(74 - x * 0.12 - 2 * Math.sin(x / 9));
+  for (let x = 0; x < W; x++) { const y = slope(x); px(x, y, 1, H - y, Z.near); }
+  for (let x = 0; x < W; x += 5) px(x, slope(x) - 1, 3, 1, Z.trail);
+  // scenery for the zone
+  for (let i = 0; i < 40; i++) {
+    const x = r.int(0, W - 1), y = mid[x] + r.int(1, 6);
+    if (Z.deco === 'flowers') px(x, Math.max(y, slope(x) + r.int(2, 5)), 1, 1, r.pick(['#ff6fa8', '#ffe066', '#ffffff', '#c792ea']));
+    if (Z.deco === 'pines' && i < 22) { const h = r.int(5, 9); for (let k = 0; k < h; k++) px(x - Math.floor(k / 2), y - h + k, k + 1 - (k % 2), 1, '#145c3a'); px(x, y, 1, 2, '#5b3a29'); }
+    if (Z.deco === 'rocks' && i < 18) { px(x, y - 2, 4, 2, '#5c2f28'); px(x + 1, y - 3, 2, 1, '#8a4a3a'); }
+    if (Z.deco === 'ice' && i < 25) px(x, y - 1, r.int(2, 4), 1, '#bcd2ff');
+  }
+  // the climber's progress through this zone
+  const span = next ? next.from - Z.from : 3000, frac = Math.min(1, (alt - Z.from) / span);
+  const cx = Math.round(10 + frac * (W - 40)), cy = slope(cx);
+  px(cx, cy - 8, 3, 3, '#ffcf9e'); px(cx - 1, cy - 9, 5, 1, '#e8413c'); px(cx, cy - 5, 3, 3, '#e8413c'); px(cx + 3, cy - 5, 2, 3, '#ffb000'); px(cx, cy - 2, 1, 2, '#2b2340'); px(cx + 2, cy - 2, 1, 2, '#2b2340'); px(cx - 2, cy - 10, 1, 10, '#5b3a29');
+  // flag at the next zone
+  const fx = W - 22, fy = slope(fx);
+  px(fx, fy - 16, 1, 16, '#ffffff'); px(fx + 1, fy - 16, 8, 5, next ? '#e8413c' : '#ffd75f'); px(fx + 3, fy - 15, 2, 2, '#ffffff');
+  // tonight's camp if you solved today
+  if (st.today) { const tx = cx + 10, ty = slope(tx); px(tx - 3, ty - 2, 7, 2, '#ff8a3d'); px(tx - 2, ty - 4, 5, 2, '#ff8a3d'); px(tx - 1, ty - 6, 3, 2, '#ff8a3d'); px(tx, ty - 3, 1, 2, '#2b2340'); px(tx + 5, ty - 2, 1, 1, '#ffe066'); }
+  setFavicon(Z);
+  const days = [];
+  for (let i = 6; i >= 0; i--) { const d = addDays(todayIso(), -i); days.push(`<span class="${st.days.has(d) ? 'camp' : 'dim'}" title="${d}">${st.days.has(d) ? '▲' : '·'}</span>`); }
+  $('status').innerHTML = `altitude <b>${alt.toLocaleString()} m</b> in ${Z.name} · ${next ? `${(next.from - alt).toLocaleString()} m to ${next.name}` : 'top of the world'} · streak <b>${st.cur} day${st.cur === 1 ? '' : 's'}</b> · this week ${days.join('')} · <span class="star">${total}*</span>`;
+}
+
+/* ---------- views ---------- */
+function renderBar() {
+  const d = parse(state.date), n = FD.dayOf(state.date) + 1;
+  $('dateLabel').innerHTML = `Day ${n} <span class="dim">· ${d.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}</span> ${stars(dateStars(state.date))}`;
+  $('prev').disabled = state.date <= LAUNCH; $('next').disabled = state.date >= lastDay(); $('today').disabled = state.date === lastDay();
+  document.querySelectorAll('[data-view]').forEach(b => b.classList.toggle('on', b.dataset.view === state.view));
+  drawScene();
+}
+const WORDS = ['One', 'Two', 'Three'];
+function partHtml(p, k) {
+  const s = store.stars[p.id] || {}, P = p.parts[k - 1], solved = !!s[k], show = !!state.open[p.id + ':' + k];
+  let h = `<h2>--- Part ${WORDS[k - 1]} ---</h2>${P.body}`;
+  if (P.ex) h += `<details ${solved ? '' : 'open'}><summary>example</summary>${P.ex}</details>`;
+  if (P.hint) h += `<details class="hint"><summary>hint</summary>${P.hint}</details>`;
+  if (k === 1 && p.img) h += `<div class="photo"><canvas id="photo1"></canvas><p class="dim">Your input image, ${p.img.w}×${p.img.h} pixels. You solve from the text version.</p></div>`;
+  h += `<p class="inbox">${k === 1 ? 'To begin, ' : 'Part Two uses the same input: '}<button class="lk" data-copy="${k}">[copy your puzzle input]</button> or <button class="lk" data-toggle="${k}">[${show ? 'hide' : 'view'} it]</button>. <span class="dim">(${p.input.split('\n').length.toLocaleString()} lines, ${(p.input.length / 1024).toFixed(p.input.length < 10240 ? 1 : 0)} KB)</span></p><p class="dim" id="copied${k}" aria-live="polite"></p><pre id="inputPre${k}" hidden></pre>`;
+  if (solved) h += `<p>Your answer was <code>${escH(P.answer)}</code>. <span class="star">*</span></p>`;
+  else h += `<form class="answer" data-part="${k}"><label for="ans${k}">Answer:</label><input id="ans${k}" autocomplete="off" spellcheck="false" value="${escH(state.drafts[p.id + ':' + k] || '')}"><button type="submit">[Submit]</button><p class="msg" id="msg${k}" aria-live="polite"></p></form>`;
+  return h;
+}
+function renderPuzzle(p) {
+  const s = store.stars[p.id] || {};
+  let h = todayIso() < LAUNCH ? `<p class="dim">Field Day opens on ${parse(LAUNCH).toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}. This is a preview of day one.</p>` : '';
+  h += p.day === 1 ? `<h2 class="ttl">--- Skerra Field Station ---</h2>${FD.PROLOGUE}` : `<p class="dim">New here? <button class="lk" data-view="about">[read the story so far]</button></p>`;
+  h += `<h2 class="ttl">--- Day ${p.day}: ${escH(p.title)} ---</h2>${p.intro}`;
+  for (const k of PARTS) { h += partHtml(p, k); if (!s[k]) break; }
+  if (PARTS.every(k => s[k])) h += `<p>Both parts done: <span class="star">**</span>. Your expedition climbs on.</p>`;
+  $('puzzle').innerHTML = h;
+  for (const k of PARTS) renderInput(p, k);
+}
+function renderInput(p, k) {
+  const P = p, pre = $('inputPre' + k), cv = $('photo' + k), show = !!state.open[p.id + ':' + k];
+  if (pre) { pre.hidden = !show; if (show) pre.textContent = P.input; }
+  const tg = document.querySelector(`[data-toggle="${k}"]`); if (tg) tg.textContent = `[${show ? 'hide' : 'view'} it]`;
+  if (cv && P.img && !cv.width_set) {
+    cv.width = P.img.w; cv.height = P.img.h; cv.style.width = Math.min(P.img.w * (P.img.w < 120 ? 4 : 3), 860) + 'px'; cv.width_set = true;
+    const ctx = cv.getContext('2d'), id = ctx.createImageData(P.img.w, P.img.h);
+    for (let i = 0; i < P.img.w * P.img.h; i++) { const v = P.img.data[i]; id.data[4 * i] = id.data[4 * i + 1] = id.data[4 * i + 2] = v; id.data[4 * i + 3] = 255; }
+    ctx.putImageData(id, 0, 0); cv.setAttribute('aria-label', 'Your input image');
+  }
+}
+function renderCalendar() {
+  const t = lastDay(), td = parse(t), L = parse(LAUNCH), blocks = [];
+  const months = (td.getFullYear() - L.getFullYear()) * 12 + td.getMonth() - L.getMonth() + 1;
+  for (let m = 0; m < months; m++) {
+    const first = new Date(td.getFullYear(), td.getMonth() - m, 1), y = first.getFullYear(), mo = first.getMonth();
+    const days = new Date(y, mo + 1, 0).getDate(), lead = (first.getDay() + 6) % 7;
+    let s = `<b>${first.toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}</b>\n<span class="dim">Mo    Tu    We    Th    Fr    Sa    Su</span>\n` + '      '.repeat(lead);
+    for (let d = 1; d <= days; d++) {
+      const ds = `${y}-${pad(mo + 1)}-${pad(d)}`, n = Math.min(dateStars(ds), 4);
+      s += ds > t || ds < LAUNCH ? `<span class="na">${pad(d)}</span>    ` : `<button class="lk ${ds === t ? 'today' : ''}" data-d="${ds}" aria-label="${ds}, ${dateStars(ds)} stars">${pad(d)}</button><span class="star">${'*'.repeat(n)}</span>${' '.repeat(4 - n)}`;
+      if ((lead + d) % 7 === 0) s += '\n';
+    }
+    blocks.push(s);
+  }
+  $('calendar').innerHTML = `<h2>--- Calendar ---</h2><p class="dim">Pick any day since launch to play it. Each day's puzzle has two stars.</p><div class="cal">${blocks.join('\n\n')}</div>`;
+}
+function renderStats() {
+  const st = streaks(), total = totalStars(), byPart = PARTS.map(() => 0); let full = 0, played = 0;
+  for (const id in store.stars) { const x = store.stars[id] || {}, n = starsFor(id); if (!n) continue; played++; PARTS.forEach(k => { if (x[k]) byPart[k - 1]++; }); if (n === PARTS.length) full++; }
+  const bar = n => (n ? '*'.repeat(Math.min(n, 30)) + (n > 30 ? '+' : '') : '').padEnd(32);
+  const tbl = PARTS.map(k => `Part ${k}`.padEnd(10) + `<span class="star">${bar(byPart[k - 1])}</span>${String(byPart[k - 1]).padStart(4)}`).join('\n');
+  $('stats').innerHTML = `<h2>--- Stats ---</h2>
+  <div class="nums">
+    <div><span class="big">${st.cur}</span>day streak</div>
+    <div><span class="big">${st.best}</span>longest streak</div>
+    <div><span class="big">${total}</span>stars</div>
+    <div><span class="big">${full}</span>puzzles fully solved</div>
+    <div><span class="big">${st.days.size}</span>days played</div>
+    <div><span class="big">${(total * 50).toLocaleString()} m</span>altitude</div>
+  </div>
+  <p class="dim">Parts solved, across ${played} puzzle${played === 1 ? '' : 's'} started.</p>
+  <div class="tbl">${tbl}</div>`;
+}
+function setView(v) {
+  state.view = v;
+  for (const k of ['puzzle', 'calendar', 'stats', 'about']) $(k).hidden = v !== k;
+  if (v === 'calendar') renderCalendar();
+  if (v === 'stats') renderStats();
+  renderBar(); snap();
+}
+function refresh() { renderBar(); if (state.view === 'puzzle' && cur) renderPuzzle(cur); if (state.view === 'stats') renderStats(); if (state.view === 'calendar') renderCalendar(); }
+function load() {
+  setView('puzzle');
+  const key = state.date;
+  if (cache.has(key)) return show(cache.get(key));
+  $('puzzle').innerHTML = '<p class="dim">Fetching your puzzle...</p>';
+  fetch(`days/${key}.json?v=${RELEASED.latest}`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(p => { cache.set(key, p); if (key === state.date) show(p); })
+    .catch(e => { $('puzzle').innerHTML = '<p class="dim">This puzzle is not out yet.</p>'; console.error(e); });
+}
+function show(p) { cur = p; renderPuzzle(p); snap(); }
+function snap() { hot && hot.snapshot && hot.snapshot(() => state); }
+
+document.addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b || b.closest('form')) return;
+  if (b.dataset.d) { state.date = b.dataset.d; load(); }
+  else if (b.dataset.view) setView(b.dataset.view);
+  else if (b.id === 'prev') { if (state.date > LAUNCH) { state.date = addDays(state.date, -1); load(); } }
+  else if (b.id === 'next') { if (state.date < lastDay()) { state.date = addDays(state.date, 1); load(); } }
+  else if (b.id === 'today') { state.date = lastDay(); load(); }
+  else if (b.dataset.toggle && cur) { const k = Number(b.dataset.toggle), key = cur.id + ':' + k; state.open[key] = !state.open[key]; renderInput(cur, k); }
+  else if (b.dataset.copy && cur) {
+    const k = Number(b.dataset.copy);
+    try { await navigator.clipboard.writeText(cur.input); $('copied' + k).textContent = 'Copied.'; }
+    catch (err) {
+      state.open[cur.id + ':' + k] = true; renderInput(cur, k); const pre = $('inputPre' + k);
+      if (pre) { const r = document.createRange(); r.selectNodeContents(pre); const s = getSelection(); s.removeAllRanges(); s.addRange(r); }
+      $('copied' + k).textContent = 'Copying is blocked here, so the input is selected below. Press Ctrl+C.';
+    }
+  }
+});
+$('puzzle').addEventListener('input', e => { if (e.target.id && e.target.id.startsWith('ans') && cur) { state.drafts[cur.id + ':' + e.target.id.slice(3)] = e.target.value; snap(); } });
+$('puzzle').addEventListener('submit', e => {
+  if (!e.target.dataset.part) return;
+  e.preventDefault(); if (!cur) return;
+  const part = Number(e.target.dataset.part), res = FD.check(cur, part, $('ans' + part).value), m = $('msg' + part);
+  if (res.ok) {
+    store.stars[cur.id] = Object.assign({}, store.stars[cur.id] || {}, { [part]: Date.now() }); saveLocal(); pushSolve();
+    delete state.drafts[cur.id + ':' + part];
+    renderPuzzle(cur); renderBar();
+    const nx = document.querySelectorAll('#puzzle h2')[part + 1]; if (nx) nx.scrollIntoView({ block: 'start' });
+  } else { m.textContent = res.msg; m.className = 'msg bad'; }
+});
+
+$('prologue').innerHTML = FD.PROLOGUE;
+$('aboutAccount').textContent = 'Progress is saved in this browser. Sign in with GitHub to keep it in a private gist in your own GitHub account, so it follows you to other devices. Field Day itself stores nothing.';
+const start = d => { if (d && d.date) { state = Object.assign(state, d); if (state.date > lastDay()) state.date = lastDay(); if (state.date < LAUNCH) state.date = LAUNCH; state.open = state.open || {}; } const v = state.view; load(); if (v && v !== 'puzzle') setView(v); };
+fetch('days/index.json?t=' + Date.now()).then(r => r.json()).then(x => { if (x && x.latest) RELEASED = x; }).catch(() => {})
+  .then(() => { state.date = lastDay(); hot && hot.ready ? hot.ready(start) : start(hot && hot.data); });
+renderAccount(); finishSignIn().then(syncGithub);
+}
+</script>
+</body>
+</html>

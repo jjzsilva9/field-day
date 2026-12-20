@@ -1,0 +1,6 @@
+node_modules/
+tests/cases/
+__pycache__/
+.wrangler/
+.dev.vars
+site/days/

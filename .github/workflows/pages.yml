@@ -1,0 +1,37 @@
+name: Deploy site to GitHub Pages
+# Runs on every push and just after midnight UK time (both GMT and BST), so each new day
+# appears without a commit. The puzzles come from the private field-day-puzzles repo.
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '2 0 * * *'
+    - cron: '2 23 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency: { group: pages, cancel-in-progress: true }
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: { name: github-pages, url: '${{ steps.deployment.outputs.page_url }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: jjzsilva9/field-day-puzzles
+          token: ${{ secrets.PUZZLES_TOKEN }}
+          path: puzzles
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Release every day up to today (UK time)
+        run: node puzzles/release.js site
+      # Stamp each deploy so browsers fetch the new scripts with the new page.
+      - run: sed -i "s/?v=dev/?v=${GITHUB_SHA::8}$(date +%j)/g" site/index.html
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: site }
+      - id: deployment
+        uses: actions/deploy-pages@v4
