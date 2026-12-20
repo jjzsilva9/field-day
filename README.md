@@ -12,7 +12,7 @@ Field Day is for people who love the daily-puzzle habit but want to stretch into
 
 Both parts use the same input. Part 1 asks the story's question. Part 2 unlocks once Part 1 is right and tweaks the question, so you change your code rather than your data. Often the tweak makes a slow approach too slow, and that is where the right toolkit earns its keep. If you're stuck, every part has a hidden hint that suggests a way to look at the problem, without naming a library or function. It stays folded away unless you open it.
 
-Every puzzle is a story from a remote research station, with a worked example. All of them can be solved without AI, and libraries are welcome.
+Every puzzle is a story from a remote research station, with a worked example. Think of it like the crossword or sudoku in a newspaper, but for people who code: it is meant to be solved by hand, without AI. Documentation, search and libraries are all welcome.
 
 ## Real images for the vision puzzles
 
