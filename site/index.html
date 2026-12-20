@@ -28,13 +28,15 @@ header{padding-top:18px}
 .bar{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:baseline}
 .logo{color:var(--head);font-weight:700;font-size:20px;text-shadow:0 0 6px color-mix(in srgb,var(--head) 45%,transparent);margin:0}
 nav{display:flex;flex-wrap:wrap;gap:0 14px}
-.me{margin-left:auto;color:var(--dim)}
+.me{margin-left:auto;color:var(--dim);font-size:13px}
 .star{color:var(--star)}
 .dim{color:var(--dim)}
 #scene{display:block;width:100%;height:auto;image-rendering:pixelated;margin:14px 0 4px}
 .status{color:var(--dim);margin:0}
 .status b{font-weight:400;color:var(--hi);text-shadow:none}
-.pick{margin:12px 0 0;line-height:2}
+.pick{margin:10px 0 0;line-height:2}
+.with{margin:-8px 0 14px;font-size:13px}
+.ok{color:var(--star)}
 .pick .k{display:inline-block;width:11ch;color:var(--dim)}
 hr{border:0;border-top:1px solid var(--line);margin:14px 0}
 h2{font-size:15px;color:var(--hi);font-weight:700;margin:26px 0 14px;text-shadow:0 0 5px color-mix(in srgb,var(--hi) 35%,transparent)}
@@ -59,7 +61,14 @@ summary::before{content:"[+] "}details[open]>summary::before{content:"[-] "}
 .msg{margin:6px 0 0;min-height:1.6em;flex-basis:100%}
 .msg.bad,#me .bad{color:var(--bad)}
 #inputPre{max-height:360px;white-space:pre}
-.cal,.tbl{white-space:pre;line-height:1.75;overflow-x:auto}
+.tbl{white-space:pre;line-height:1.75;overflow-x:auto}
+h3.mon{font-size:15px;color:var(--hi);margin:20px 0 6px}
+.days{display:flex;flex-direction:column;max-width:78ch}
+footer a,dd a{text-decoration:none}
+.row{display:grid;grid-template-columns:8ch 1fr 6ch 3ch;gap:12px;text-align:left;padding:2px 4px;margin:0 -4px;white-space:pre}
+.row:hover{background:var(--code)}.row.cur{background:var(--code)}
+.row .tt{color:var(--link);overflow:hidden;text-overflow:ellipsis}.row:hover .tt{color:var(--hi)}
+@media(max-width:560px){.row{grid-template-columns:7ch 1fr 3ch}.row .ww{display:none}}
 .cal .na{color:var(--dim)}
 .cal .today{color:var(--hi)}
 .big{font-size:28px;color:var(--hi);font-weight:700;line-height:1.1;display:block;text-shadow:0 0 6px color-mix(in srgb,var(--hi) 30%,transparent)}
@@ -84,12 +93,12 @@ footer{max-width:900px;margin:40px auto 0;padding:14px 18px 40px;color:var(--dim
       <button class="lk" data-view="stats">[Stats]</button>
       <button class="lk" data-view="about">[About]</button>
     </nav>
-    <span class="me" id="me">progress: this browser</span>
+    <span class="me" id="me"></span>
   </div>
   <canvas id="scene" width="320" height="80" aria-hidden="true"></canvas>
   <p class="status" id="status"></p>
   <div class="pick">
-    <div><span class="k">day</span><button class="lk" id="prev" aria-label="Previous day">&lt;</button> <span id="dateLabel"></span> <button class="lk" id="next" aria-label="Next day">&gt;</button> <button class="lk" id="today">[today]</button></div>
+    <div><button class="lk" id="prev" aria-label="Previous day">&lt;</button> <span id="dateLabel"></span> <button class="lk" id="next" aria-label="Next day">&gt;</button> <button class="lk" id="today">[today]</button></div>
   </div>
   <hr>
 </header>
@@ -124,11 +133,11 @@ footer{max-width:900px;margin:40px auto 0;padding:14px 18px 40px;color:var(--dim
       <dt>What does signing in with GitHub store, and where?</dt>
       <dd>Only which parts you solved and when. It is kept in a secret gist called <code>field-day-progress.json</code> in your own GitHub account. Secret gists don't appear on your profile or in search, but anyone with the exact link could open one, so nothing personal goes in it. Field Day has no database and never sees or keeps your data. GitHub asks you to allow access to your gists, because that is the only way to write one. You can delete the gist or revoke access in your GitHub settings at any time.</dd>
       <dt>I think an answer is wrong.</dt>
-      <dd>Every puzzle is checked against an independent solver before it is released, but mistakes happen. Re-read the question carefully (the details matter), check the example, then let us know on GitHub.</dd>
+      <dd>Every puzzle is checked against an independent solver before it is released, but mistakes happen. Re-read the question carefully (the details matter), check the example, then <a href="https://github.com/jjzsilva9/field-day/issues">let us know on GitHub</a>.</dd>
     </dl>
   </section>
 </main>
-<footer>Field Day. A new puzzle every day of 2027.</footer>
+<footer>Field Day · a new puzzle every day of 2027 · <button class="lk" data-view="about">[about]</button> · <a class="lk" href="https://github.com/jjzsilva9/field-day/issues">[report a problem]</a></footer>
 
 <script src="config.js?v=dev"></script>
 <script src="fd.js?v=dev"></script>
@@ -194,9 +203,9 @@ async function syncGithub() {
 }
 function renderAccount() {
   const me = $('me');
-  if (gh && gh.login) me.innerHTML = `progress: synced to <span class="hi">${escH(gh.login)}</span>'s gist <button class="lk" id="signout">[sign out]</button>`;
-  else if (CFG.githubClientId && CFG.tokenUrl) me.innerHTML = `progress: this browser <button class="lk" id="signin">[sign in with GitHub]</button>`;
-  else me.textContent = 'progress: this browser';
+  if (gh && gh.login) me.innerHTML = `synced as <span class="hi">${escH(gh.login)}</span> <button class="lk" id="signout">[sign out]</button>`;
+  else if (CFG.githubClientId && CFG.tokenUrl) me.innerHTML = `<button class="lk" id="signin" title="Progress is saved in this browser. Sign in to sync it through a secret gist in your GitHub account.">[sign in with GitHub]</button>`;
+  else me.textContent = '';
 }
 function signIn() {
   const st = Math.random().toString(36).slice(2); sessionStorage.setItem('fieldday.oauth', st);
@@ -205,11 +214,11 @@ function signIn() {
 }
 async function finishSignIn() {
   const q = new URLSearchParams(location.search), code = q.get('code');
-  if (!code && q.get('error')) { history.replaceState(null, '', location.pathname + location.hash); $('me').innerHTML = `progress: this browser · <span class="bad">sign-in failed: GitHub said ${escH(q.get('error_description') || q.get('error'))}</span>`; return false; }
+  if (!code && q.get('error')) { history.replaceState(null, '', location.pathname + location.hash); $('me').innerHTML = `<span class="bad">sign-in failed: GitHub said ${escH(q.get('error_description') || q.get('error'))}</span>`; return false; }
   if (!code) return;
   history.replaceState(null, '', location.pathname + location.hash);
-  if (q.get('state') !== sessionStorage.getItem('fieldday.oauth')) { $('me').innerHTML = `progress: this browser · <span class="bad">sign-in failed: the page lost track of the login, please try again</span> <button class="lk" id="signin">[try again]</button>`; return false; }
-  const fail = msg => { $('me').innerHTML = `progress: this browser · <span class="bad">sign-in failed: ${escH(msg)}</span> <button class="lk" id="signin">[try again]</button>`; console.warn('sign in failed:', msg); return false; };
+  if (q.get('state') !== sessionStorage.getItem('fieldday.oauth')) { $('me').innerHTML = `<span class="bad">sign-in failed: the page lost track of the login, please try again</span> <button class="lk" id="signin">[try again]</button>`; return false; }
+  const fail = msg => { $('me').innerHTML = `<span class="bad">sign-in failed: ${escH(msg)}</span> <button class="lk" id="signin">[try again]</button>`; console.warn('sign in failed:', msg); return false; };
   if (q.get('state') === null) return fail('GitHub sent no state back');
   let text = '';
   try {
@@ -275,11 +284,11 @@ function setFavicon(Z) {
 }
 // The person who brought today's puzzle, standing on the trail beside you.
 const PEOPLE = {
-  dot: { name: 'Dot', hair: '#6b3e26', coat: '#8e44ad', legs: '#2b2340' },
-  bram: { name: 'Bram', hair: '#ffd400', coat: '#1f5fd1', legs: '#2b2340' },
-  teo: { name: 'Teo', hair: '#3b2a1a', coat: '#2e8b57', legs: '#5b3a29' },
-  ines: { name: 'Ines', hair: '#111111', coat: '#3a3a3a', legs: '#2b2340' },
-  mags: { name: 'Mags', hair: '#c0392b', coat: '#ff8a3d', legs: '#2b2340' },
+  dot: { name: 'Dot', role: 'the quartermaster', hair: '#6b3e26', coat: '#8e44ad', legs: '#2b2340' },
+  bram: { name: 'Bram', role: 'the engineer', hair: '#ffd400', coat: '#1f5fd1', legs: '#2b2340' },
+  teo: { name: 'Teo', role: 'the naturalist', hair: '#3b2a1a', coat: '#2e8b57', legs: '#5b3a29' },
+  ines: { name: 'Ines', role: 'the photographer', hair: '#111111', coat: '#3a3a3a', legs: '#2b2340' },
+  mags: { name: 'Mags', role: 'the radio operator', hair: '#c0392b', coat: '#ff8a3d', legs: '#2b2340' },
 };
 function drawPerson(px, who, x, y) {
   const P = PEOPLE[who]; if (!P) return;
@@ -333,13 +342,13 @@ function drawScene() {
   setFavicon(Z);
   const days = [];
   for (let i = 6; i >= 0; i--) { const d = addDays(todayIso(), -i); days.push(`<span class="${st.days.has(d) ? 'camp' : 'dim'}" title="${d}">${st.days.has(d) ? '▲' : '·'}</span>`); }
-  $('status').innerHTML = `altitude <b>${alt.toLocaleString()} m</b> in ${Z.name} · ${next ? `${(next.from - alt).toLocaleString()} m to ${next.name}` : 'top of the world'} · streak <b>${st.cur} day${st.cur === 1 ? '' : 's'}</b> · this week ${days.join('')} · <span class="star">${total}*</span>${(cache.get(state.date) || {}).who ? ` · with <b>${PEOPLE[cache.get(state.date).who].name}</b>` : ''}`;
+  $('status').innerHTML = `altitude <b>${alt.toLocaleString()} m</b> in ${Z.name} · ${next ? `${(next.from - alt).toLocaleString()} m to ${next.name}` : 'top of the world'} · streak <b>${st.cur} day${st.cur === 1 ? '' : 's'}</b> · this week ${days.join('')} · <span class="star">${total}*</span>`;
 }
 
 /* ---------- views ---------- */
 function renderBar() {
   const d = parse(state.date), n = FD.dayOf(state.date) + 1;
-  $('dateLabel').innerHTML = `Day ${n} <span class="dim">· ${d.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}</span> ${stars(dateStars(state.date))}`;
+  $('dateLabel').innerHTML = `Day ${n} <span class="dim">· ${d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' })}</span> ${stars(dateStars(state.date))}`;
   $('prev').disabled = state.date <= LAUNCH; $('next').disabled = state.date >= lastDay(); $('today').disabled = state.date === lastDay();
   document.querySelectorAll('[data-view]').forEach(b => b.classList.toggle('on', b.dataset.view === state.view));
   drawScene();
@@ -352,15 +361,18 @@ function partHtml(p, k) {
   if (P.hint) h += `<details class="hint"><summary>hint</summary>${P.hint}</details>`;
   if (k === 1 && p.img) h += `<div class="photo"><canvas id="photo1"></canvas><p class="dim">Your input image, ${p.img.w}×${p.img.h} pixels. You solve from the text version.</p></div>`;
   h += `<p class="inbox">${k === 1 ? 'To begin, ' : 'Part Two uses the same input: '}<button class="lk" data-copy="${k}">[copy your puzzle input]</button> or <button class="lk" data-toggle="${k}">[${show ? 'hide' : 'view'} it]</button>. <span class="dim">(${p.input.split('\n').length.toLocaleString()} lines, ${(p.input.length / 1024).toFixed(p.input.length < 10240 ? 1 : 0)} KB)</span></p><p class="dim" id="copied${k}" aria-live="polite"></p><pre id="inputPre${k}" hidden></pre>`;
-  if (solved) h += `<p>Your answer was <code>${escH(P.answer)}</code>. <span class="star">*</span></p>`;
+  if (solved) h += (state.flash === p.id + ':' + k ? `<p class="ok">That's the right answer! Your expedition climbs 50 m.</p>` : '') + `<p>Your answer was <code>${escH(P.answer)}</code>. <span class="star">*</span></p>`;
   else h += `<form class="answer" data-part="${k}"><label for="ans${k}">Answer:</label><input id="ans${k}" autocomplete="off" spellcheck="false" value="${escH(state.drafts[p.id + ':' + k] || '')}"><button type="submit">[Submit]</button><p class="msg" id="msg${k}" aria-live="polite"></p></form>`;
   return h;
 }
 function renderPuzzle(p) {
   const s = store.stars[p.id] || {};
-  let h = todayIso() < LAUNCH ? `<p class="dim">Field Day opens on ${parse(LAUNCH).toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}. This is a preview of day one.</p>` : '';
+  let h = todayIso() < LAUNCH && p.day === 1 ? `<p class="dim">Field Day opens on ${parse(LAUNCH).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}. This is a preview of day one.</p>` : '';
   h += p.day === 1 ? `<h2 class="ttl">--- Mount Halden ---</h2>${FD.PROLOGUE}` : `<details class="hint story"><summary>new here? read how the expedition started</summary><h2 class="ttl">--- Mount Halden ---</h2>${FD.PROLOGUE}</details>`;
-  h += `<h2 class="ttl">--- Day ${p.day}: ${escH(p.title)} ---</h2>${p.intro}`;
+  h += `<h2 class="ttl">--- Day ${p.day}: ${escH(p.title)} ---</h2>`;
+  if (p.who && PEOPLE[p.who]) h += `<p class="dim with">With ${PEOPLE[p.who].name}, ${PEOPLE[p.who].role}.</p>`;
+  h += p.intro;
+  document.title = `Day ${p.day}: ${p.title} · Field Day`;
   for (const k of PARTS) { h += partHtml(p, k); if (!s[k]) break; }
   if (PARTS.every(k => s[k])) h += `<p>Both parts done: <span class="star">**</span>. Your expedition climbs on.</p>`;
   $('puzzle').innerHTML = h;
@@ -378,20 +390,19 @@ function renderInput(p, k) {
   }
 }
 function renderCalendar() {
-  const t = lastDay(), td = parse(t), L = parse(LAUNCH), blocks = [];
-  const months = (td.getFullYear() - L.getFullYear()) * 12 + td.getMonth() - L.getMonth() + 1;
-  for (let m = 0; m < months; m++) {
-    const first = new Date(td.getFullYear(), td.getMonth() - m, 1), y = first.getFullYear(), mo = first.getMonth();
-    const days = new Date(y, mo + 1, 0).getDate(), lead = (first.getDay() + 6) % 7;
-    let s = `<b>${first.toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}</b>\n<span class="dim">Mo    Tu    We    Th    Fr    Sa    Su</span>\n` + '      '.repeat(lead);
-    for (let d = 1; d <= days; d++) {
-      const ds = `${y}-${pad(mo + 1)}-${pad(d)}`, n = Math.min(dateStars(ds), 4);
-      s += ds > t || ds < LAUNCH ? `<span class="na">${pad(d)}</span>    ` : `<button class="lk ${ds === t ? 'today' : ''}" data-d="${ds}" aria-label="${ds}, ${dateStars(ds)} stars">${pad(d)}</button><span class="star">${'*'.repeat(n)}</span>${' '.repeat(4 - n)}`;
-      if ((lead + d) % 7 === 0) s += '\n';
+  const info = {}; for (const d of RELEASED.days || []) info[d.date] = d;
+  const t = lastDay(), byMonth = new Map();
+  for (let ds = t; ds >= LAUNCH; ds = addDays(ds, -1)) { const k = ds.slice(0, 7); if (!byMonth.has(k)) byMonth.set(k, []); byMonth.get(k).push(ds); }
+  let h = `<h2>--- Calendar ---</h2><p class="dim">Every day since launch, newest first. Each puzzle has two stars.</p>`;
+  for (const [k, list] of byMonth) {
+    h += `<h3 class="mon">${parse(k + '-01').toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })}</h3><div class="days">`;
+    for (const ds of list) {
+      const d = parse(ds), n = dateStars(ds), x = info[ds] || {}, who = x.who && PEOPLE[x.who] ? PEOPLE[x.who].name : '';
+      h += `<button class="lk row${ds === state.date ? ' cur' : ''}" data-d="${ds}"><span class="dim dd">${d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric' }).padEnd(7)}</span><span class="tt">${escH(x.title || 'Day ' + (FD.dayOf(ds) + 1))}</span><span class="dim ww">${who}</span><span class="star">${'*'.repeat(Math.min(n, 2)).padEnd(2)}</span></button>`;
     }
-    blocks.push(s);
+    h += '</div>';
   }
-  $('calendar').innerHTML = `<h2>--- Calendar ---</h2><p class="dim">Pick any day since launch to play it. Each day's puzzle has two stars.</p><div class="cal">${blocks.join('\n\n')}</div>`;
+  $('calendar').innerHTML = h;
 }
 function renderStats() {
   const st = streaks(), total = totalStars(), byPart = PARTS.map(() => 0); let full = 0, played = 0;
@@ -455,8 +466,8 @@ $('puzzle').addEventListener('submit', e => {
   const part = Number(e.target.dataset.part), res = FD.check(cur, part, $('ans' + part).value), m = $('msg' + part);
   if (res.ok) {
     store.stars[cur.id] = Object.assign({}, store.stars[cur.id] || {}, { [part]: Date.now() }); saveLocal(); pushSolve();
-    delete state.drafts[cur.id + ':' + part];
-    renderPuzzle(cur); renderBar();
+    delete state.drafts[cur.id + ':' + part]; state.flash = cur.id + ':' + part;
+    renderPuzzle(cur); renderBar(); state.flash = null;
     const nx = document.querySelectorAll('#puzzle h2')[part + 1]; if (nx) nx.scrollIntoView({ block: 'start' });
   } else { m.textContent = res.msg; m.className = 'msg bad'; }
 });
