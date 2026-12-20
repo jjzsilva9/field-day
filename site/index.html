@@ -57,7 +57,7 @@ summary::before{content:"[+] "}details[open]>summary::before{content:"[-] "}
 .answer button{font:inherit;background:var(--code);color:var(--link);border:1px solid var(--line);padding:6px 10px;cursor:pointer;min-height:38px}
 .answer button:hover{color:var(--hi)}
 .msg{margin:6px 0 0;min-height:1.6em;flex-basis:100%}
-.msg.bad{color:var(--bad)}
+.msg.bad,#me .bad{color:var(--bad)}
 #inputPre{max-height:360px;white-space:pre}
 .cal,.tbl{white-space:pre;line-height:1.75;overflow-x:auto}
 .cal .na{color:var(--dim)}
@@ -207,13 +207,20 @@ function signIn() {
 }
 async function finishSignIn() {
   const q = new URLSearchParams(location.search), code = q.get('code');
+  if (!code && q.get('error')) { history.replaceState(null, '', location.pathname + location.hash); $('me').innerHTML = `progress: this browser · <span class="bad">sign-in failed: GitHub said ${escH(q.get('error_description') || q.get('error'))}</span>`; return false; }
   if (!code) return;
   history.replaceState(null, '', location.pathname + location.hash);
-  if (q.get('state') !== sessionStorage.getItem('fieldday.oauth')) return console.warn('OAuth state mismatch');
+  if (q.get('state') !== sessionStorage.getItem('fieldday.oauth')) { $('me').innerHTML = `progress: this browser · <span class="bad">sign-in failed: the page lost track of the login, please try again</span> <button class="lk" id="signin">[try again]</button>`; return false; }
+  const fail = msg => { $('me').innerHTML = `progress: this browser · <span class="bad">sign-in failed: ${escH(msg)}</span> <button class="lk" id="signin">[try again]</button>`; console.warn('sign in failed:', msg); return false; };
+  if (q.get('state') === null) return fail('GitHub sent no state back');
+  let text = '';
   try {
-    const res = await (await fetch(CFG.tokenUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code }) })).json();
-    if (res.access_token) { gh = { token: res.access_token }; saveGh(); }
-  } catch (e) { console.warn('sign in failed', e); }
+    const r = await fetch(CFG.tokenUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code }) });
+    text = await r.text();
+    let res; try { res = JSON.parse(text); } catch { return fail(`the sign-in worker answered "${text.slice(0, 60)}" instead of a token (is the Field Day worker code deployed?)`); }
+    if (res.access_token) { gh = { token: res.access_token }; saveGh(); return; }
+    return fail(res.error === 'incorrect_client_credentials' ? 'the worker\'s client ID or secret is wrong (incorrect_client_credentials)' : res.error === 'bad_verification_code' ? 'the login code had expired, please try again' : (res.error || `worker replied ${r.status}`));
+  } catch (e) { return fail('could not reach the sign-in worker (' + (e.message || e) + ')'); }
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
@@ -461,7 +468,7 @@ $('aboutAccount').textContent = 'Progress is saved in this browser. Sign in with
 const start = d => { if (d && d.date) { state = Object.assign(state, d); if (state.date > lastDay()) state.date = lastDay(); if (state.date < LAUNCH) state.date = LAUNCH; state.open = state.open || {}; } const v = state.view; load(); if (v && v !== 'puzzle') setView(v); };
 fetch('days/index.json?t=' + Date.now()).then(r => r.json()).then(x => { if (x && x.latest) RELEASED = x; }).catch(() => {})
   .then(() => { state.date = lastDay(); hot && hot.ready ? hot.ready(start) : start(hot && hot.data); });
-renderAccount(); finishSignIn().then(syncGithub);
+renderAccount(); finishSignIn().then(ok => { if (ok !== false) syncGithub(); });
 }
 </script>
 </body>
